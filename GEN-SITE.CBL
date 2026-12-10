@@ -25,6 +25,12 @@
            88 End-Of-File VALUE 'Y'.
            88 Not-End-Of-File VALUE 'N'.
        01 File-Name PIC X(256).
+       01 Name-Len PIC 9(4) COMP.
+       01 Name-Suffix-4 PIC X(4).
+       01 Name-Suffix-5 PIC X(5).
+       01 IMAGE-FLAG PIC X VALUE 'N'.
+           88 Image-File VALUE 'Y'.
+           88 Not-Image-File VALUE 'N'.
 
        PROCEDURE DIVISION.
       *> cobol-lint CL002 main-procedure
@@ -76,6 +82,10 @@
            IF File-Name = SPACES
                EXIT PARAGRAPH
            END-IF
+           PERFORM Check-Image-File
+           IF Not-Image-File
+               EXIT PARAGRAPH
+           END-IF
            MOVE SPACES TO HtmlRecord
            STRING
                "<h2><a href='" DELIMITED BY SIZE
@@ -108,3 +118,22 @@
                INTO ReadmeRecord
            END-STRING
            WRITE ReadmeRecord.
+
+       Check-Image-File.
+           SET Not-Image-File TO TRUE
+           COMPUTE Name-Len =
+               FUNCTION LENGTH(FUNCTION TRIM(File-Name))
+           IF Name-Len >= 5
+               MOVE File-Name(Name-Len - 3:4) TO Name-Suffix-4
+               IF Name-Suffix-4 = '.png'
+                   OR Name-Suffix-4 = '.jpg'
+                   OR Name-Suffix-4 = '.gif'
+                   SET Image-File TO TRUE
+               END-IF
+           END-IF
+           IF Name-Len >= 6
+               MOVE File-Name(Name-Len - 4:5) TO Name-Suffix-5
+               IF Name-Suffix-5 = '.jpeg'
+                   SET Image-File TO TRUE
+               END-IF
+           END-IF.
