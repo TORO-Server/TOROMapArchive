@@ -32,6 +32,11 @@ jobs:
         continue-on-error: true # 変更がない場合はエラーになるので無視
       - name: Push changes
         run: |
+          if git ls-remote --tags origin "${{ env.CURRENT_DATETIME }}" | grep -q .; then
+            echo "Tag ${{ env.CURRENT_DATETIME }} already exists on the remote; this date is already archived, skipping push."
+            exit 0
+          fi
+          git pull --rebase origin main
           git push origin main
           git tag ${{ env.CURRENT_DATETIME }}
           git push origin ${{ env.CURRENT_DATETIME }}
